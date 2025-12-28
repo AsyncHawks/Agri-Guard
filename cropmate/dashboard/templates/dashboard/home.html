@@ -1,0 +1,248 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Dashboard – CropMate{% endblock %}
+{% block content %}
+<div class="flex items-center justify-center w-screen h-screen p-10 space-x-6 bg-soft-charcoal">
+    {% include 'dashboard/components/sidebar_expanded.html' %}
+    
+    <div class="flex-1 h-full overflow-hidden bg-white rounded-3xl border border-white/10">
+        <div class="h-full overflow-y-auto p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-slate-900 mb-2">Welcome back, {{ user.username }}!</h1>
+                    <p class="text-slate-600">Ready to manage your farm?</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <a href="#" class="bg-gradient-to-br from-trust-blue to-green-600 border-2 border-trust-blue rounded-2xl p-6 hover:shadow-lg transition transform hover:scale-105 cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-4">
+                            <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">My Crops</h3>
+                        <p class="text-sm text-green-100"><span id="tripCount" class="font-bold text-2xl">0</span> crops planted</p>
+                    </a>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 hover:border-trust-blue/30 transition">
+                        <div class="w-12 h-12 rounded-xl bg-muted-teal/10 flex items-center justify-center mb-4">
+                            <i data-lucide="calendar" class="w-6 h-6 text-muted-teal"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-slate-900 mb-2">Upcoming Tasks</h3>
+                        <p class="text-sm text-slate-600">No pending tasks</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 hover:border-trust-blue/30 transition">
+                        <div class="w-12 h-12 rounded-xl bg-trust-blue/10 flex items-center justify-center mb-4">
+                            <i data-lucide="heart" class="w-6 h-6 text-trust-blue"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold text-slate-900 mb-2">Saved Advice</h3>
+                        <p class="text-sm text-slate-600">0 saved items</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-6">Quick Actions</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <a href="{% url 'dashboard:weather' %}" class="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-trust-blue/50 hover:shadow-md transition text-left group">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center group-hover:bg-blue-200 transition">
+                                <i data-lucide="cloud-sun" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-slate-900">Weather</div>
+                                <div class="text-sm text-slate-600">View forecast</div>
+                            </div>
+                        </a>
+                        
+                        <a href="{% url 'dashboard:sensors' %}" class="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-trust-blue/50 hover:shadow-md transition text-left group">
+                            <div class="w-10 h-10 rounded-lg bg-trust-blue/10 flex items-center justify-center group-hover:bg-trust-blue/20 transition">
+                                <i data-lucide="wifi" class="w-5 h-5 text-trust-blue"></i>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-slate-900">Sensors</div>
+                                <div class="text-sm text-slate-600">Check soil data</div>
+                            </div>
+                        </a>
+                        
+                        <a href="{% url 'dashboard:prediction' %}" class="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-trust-blue/50 hover:shadow-md transition text-left group">
+                            <div class="w-10 h-10 rounded-lg bg-muted-teal/10 flex items-center justify-center group-hover:bg-muted-teal/20 transition">
+                                <i data-lucide="trending-up" class="w-5 h-5 text-muted-teal"></i>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-slate-900">Prediction</div>
+                                <div class="text-sm text-slate-600">Yield forecast</div>
+                            </div>
+                        </a>
+                        
+
+                        <a href="{% url 'dashboard:detection' %}" class="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-trust-blue/50 hover:shadow-md transition text-left group">
+                            <div class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center group-hover:bg-orange-200 transition">
+                                <i data-lucide="scan-line" class="w-5 h-5 text-orange-600"></i>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-slate-900">Detection</div>
+                                <div class="text-sm text-slate-600">Identify diseases</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="weatherModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="cloud-sun" class="w-6 h-6 text-blue-600"></i>
+                Weather Forecast
+            </h3>
+            <button onclick="closeWeatherModal()" class="p-2 hover:bg-slate-100 rounded-lg transition">
+                <i data-lucide="x" class="w-5 h-5 text-slate-600"></i>
+            </button>
+        </div>
+        
+        <div id="weatherContent" class="space-y-4">
+            <div class="flex flex-col items-center p-6 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl text-white">
+                <div class="text-sm font-medium mb-2">Enter your location</div>
+                <input type="text" id="weatherCity" placeholder="e.g., Lahore, Pakistan" 
+                       class="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50">
+                <button onclick="fetchWeather()" class="mt-4 px-6 py-2 bg-white text-green-600 font-semibold rounded-lg hover:bg-green-50 transition">
+                    Get Forecast
+                </button>
+            </div>
+            
+            <div id="weatherResult" class="hidden space-y-3">
+                
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function checkWeather() {
+    document.getElementById('weatherModal').classList.remove('hidden');
+    lucide.createIcons();
+}
+function closeWeatherModal() {
+    document.getElementById('weatherModal').classList.add('hidden');
+    document.getElementById('weatherCity').value = '';
+    document.getElementById('weatherResult').classList.add('hidden');
+}
+async function fetchWeather() {
+    const city = document.getElementById('weatherCity').value.trim();
+    if (!city) {
+        alert('Please enter a city name');
+        return;
+    }
+    
+    const resultDiv = document.getElementById('weatherResult');
+    resultDiv.innerHTML = '<div class="text-center text-slate-600"><i data-lucide="loader" class="w-6 h-6 animate-spin mx-auto"></i><p class="mt-2">Loading weather...</p></div>';
+    resultDiv.classList.remove('hidden');
+    lucide.createIcons();
+    
+    try {
+        // Using Open-Meteo API (free, no API key required)
+        // First, get coordinates for the city using a geocoding API
+        const geocodeResponse = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+        const geocodeData = await geocodeResponse.json();
+        
+        if (!geocodeData.results || geocodeData.results.length === 0) {
+            resultDiv.innerHTML = '<div class="text-center text-red-600"><i data-lucide="alert-circle" class="w-6 h-6 mx-auto mb-2"></i><p>City not found. Please try again.</p></div>';
+            lucide.createIcons();
+            return;
+        }
+        
+        const location = geocodeData.results[0];
+        const { latitude, longitude, name, country } = location;
+        
+        // Get weather data
+        const weatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`);
+        const weatherData = await weatherResponse.json();
+        
+        const current = weatherData.current;
+        const daily = weatherData.daily;
+        
+        // Weather code to description mapping
+        const getWeatherDescription = (code) => {
+            const codes = {
+                0: '☀️ Clear sky',
+                1: '🌤️ Mainly clear',
+                2: '⛅ Partly cloudy',
+                3: '☁️ Overcast',
+                45: '🌫️ Foggy',
+                48: '🌫️ Depositing rime fog',
+                51: '🌦️ Light drizzle',
+                53: '🌧️ Moderate drizzle',
+                55: '🌧️ Dense drizzle',
+                61: '🌧️ Slight rain',
+                63: '🌧️ Moderate rain',
+                65: '🌧️ Heavy rain',
+                71: '🌨️ Slight snow',
+                73: '🌨️ Moderate snow',
+                75: '🌨️ Heavy snow',
+                77: '❄️ Snow grains',
+                80: '🌦️ Slight rain showers',
+                81: '🌧️ Moderate rain showers',
+                82: '🌧️ Violent rain showers',
+                85: '🌨️ Slight snow showers',
+                86: '🌨️ Heavy snow showers',
+                95: '⛈️ Thunderstorm',
+                96: '⛈️ Thunderstorm with hail',
+                99: '⛈️ Severe thunderstorm'
+            };
+            return codes[code] || '🌤️ Unknown';
+        };
+        
+        resultDiv.innerHTML = `
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white">
+                <div class="text-center">
+                    <div class="text-xl font-semibold mb-1">${name}, ${country}</div>
+                    <div class="text-6xl font-bold my-4">${Math.round(current.temperature_2m)}°C</div>
+                    <div class="text-lg mb-2">${getWeatherDescription(current.weather_code)}</div>
+                    <div class="flex justify-center gap-6 text-sm opacity-90">
+                        <div>
+                            <i data-lucide="droplets" class="w-4 h-4 inline"></i>
+                            ${current.relative_humidity_2m}%
+                        </div>
+                        <div>
+                            <i data-lucide="wind" class="w-4 h-4 inline"></i>
+                            ${Math.round(current.wind_speed_10m)} km/h
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-slate-50 rounded-2xl p-4">
+                <div class="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4"></i>
+                    7-Day Forecast
+                </div>
+                <div class="space-y-2">
+                    ${daily.time.slice(0, 7).map((date, i) => `
+                        <div class="flex items-center justify-between py-2 border-b border-slate-200 last:border-0">
+                            <div class="text-sm text-slate-600">${new Date(date).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})}</div>
+                            <div class="text-sm">${getWeatherDescription(daily.weather_code[i])}</div>
+                            <div class="text-sm font-semibold text-slate-900">
+                                <span class="text-green-600">${Math.round(daily.temperature_2m_max[i])}°</span>
+                                <span class="text-slate-400 mx-1">/</span>
+                                <span class="text-slate-600">${Math.round(daily.temperature_2m_min[i])}°</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        lucide.createIcons();
+    } catch (error) {
+        console.error('Weather error:', error);
+        resultDiv.innerHTML = '<div class="text-center text-red-600"><i data-lucide="alert-circle" class="w-6 h-6 mx-auto mb-2"></i><p>Failed to fetch weather data. Please try again.</p></div>';
+        lucide.createIcons();
+    }
+}
+// Close modal on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeWeatherModal();
+    }
+});
+// Close modal on outside click
+document.getElementById('weatherModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'weatherModal') {
+        closeWeatherModal();
+    }
+});
+</script>
+{% endblock %}

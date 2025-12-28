@@ -1,0 +1,179 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Disease Detection - CropMate{% endblock %}
+{% block content %}
+<div class="flex items-center justify-center w-screen h-screen p-10 space-x-6 bg-soft-charcoal">
+    {% include 'dashboard/components/sidebar_expanded.html' %}
+    
+    <div class="flex-1 h-full overflow-hidden bg-white rounded-3xl border border-white/10">
+        <div class="h-full overflow-y-auto p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-slate-900 mb-2">Disease Detection</h1>
+                    <p class="text-slate-600">Upload a photo of your crop to identify diseases</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 h-[calc(100%-100px)]">
+                    <!-- Image Uploader Section -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        {% if error %}
+                        <div class="bg-red-50 text-red-600 p-4 rounded-xl mb-6">
+                            {{ error }}
+                        </div>
+                        {% endif %}
+                        
+                        <form method="POST" enctype="multipart/form-data" id="detectionForm" class="flex-1 flex flex-col">
+                            {% csrf_token %}
+                            <div class="bg-white border-2 border-dashed border-slate-300 rounded-3xl p-8 shadow-sm flex-1 flex flex-col items-center justify-center text-center hover:border-trust-blue hover:bg-blue-50/30 transition-all duration-300 group cursor-pointer relative overflow-hidden" id="dropZone">
+                                
+                                <input type="file" name="image" id="fileInput" class="hidden" accept="image/*" onchange="handleFileSelect(this)">
+                                
+                                <!-- Upload State -->
+                                <div id="uploadPrompt" class="transition-all duration-300 transform group-hover:scale-105">
+                                    <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-blue-100 transition-colors">
+                                        <i data-lucide="upload-cloud" class="w-10 h-10 text-trust-blue"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-slate-900 mb-2">Click or Drag Image Here</h3>
+                                    <p class="text-slate-500 max-w-xs mx-auto mb-8">Upload a clear photo of the affected plant leaf or area.</p>
+                                    <button type="button" onclick="document.getElementById('fileInput').click()" class="px-8 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                                        Select Image
+                                    </button>
+                                </div>
+
+                                <!-- Preview State -->
+                                <div id="imagePreview" class="{% if result %}{% else %}hidden{% endif %} absolute inset-0 bg-white flex flex-col items-center justify-center p-4">
+                                    <img id="previewImg" src="" alt="Preview" class="max-h-[70%] rounded-2xl shadow-lg mb-6 object-contain">
+                                    <div class="flex gap-4">
+                                        <button type="button" onclick="resetUpload()" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all">
+                                            Change Image
+                                        </button>
+                                        <button type="submit" class="px-6 py-3 bg-trust-blue hover:bg-blue-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
+                                            <i data-lucide="scan-line" class="w-5 h-5"></i>
+                                            Analyze Image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-slate-900 rounded-3xl p-8 h-full relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[500px]">
+                            <!-- Background Effects -->
+                            <div class="absolute top-0 right-0 -mt-20 -mr-20 w-80 h-80 bg-red-500/20 rounded-full blur-3xl"></div>
+                            <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-60 h-60 bg-orange-500/20 rounded-full blur-3xl"></div>
+                            
+                            {% if result %}
+                            <!-- Result State -->
+                            <div class="relative z-10 w-full text-left animate-fade-in">
+                                <div class="flex justify-center mb-6">
+                                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 rounded-full text-sm font-bold border border-green-500/30">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                        Analysis Complete ({{ result.confidence_percent }}%)
+                                    </div>
+                                </div>
+                                
+                                <h2 class="text-3xl font-bold text-white mb-1 text-center">{{ result.disease|title }}</h2>
+                                <p class="text-slate-400 mb-8 text-center">{{ result.plant|title }}</p>
+                                
+                                <div class="bg-white/5 rounded-2xl p-6 border border-white/10 mb-6 backdrop-blur-sm">
+                                    <h4 class="text-white font-bold mb-3 flex items-center gap-2">
+                                        <i data-lucide="activity" class="w-5 h-5 text-orange-400"></i>
+                                        Original Classification
+                                    </h4>
+                                    <p class="text-slate-300 text-sm leading-relaxed">
+                                        {{ result.original_label }}
+                                    </p>
+                                </div>
+
+                                <div class="bg-white/5 rounded-2xl p-6 border border-white/10 backdrop-blur-sm">
+                                    <h4 class="text-white font-bold mb-3 flex items-center gap-2">
+                                        <i data-lucide="shield-check" class="w-5 h-5 text-green-400"></i>
+                                        Treatment
+                                    </h4>
+                                    <ul class="text-slate-300 text-sm space-y-2">
+                                        <li class="flex items-start gap-2">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-green-400 mt-1.5"></span>
+                                            Consult a local agronomist for specific treatment.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            {% else %}
+                            <!-- Initial State -->
+                            <div class="relative z-10">
+                                <div class="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6 backdrop-blur-sm border border-white/10">
+                                    <i data-lucide="microscope" class="w-10 h-10 text-white/50"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Ready to Detect</h3>
+                                <p class="text-slate-400 max-w-xs mx-auto">Upload an image to identify potential diseases.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadPrompt = document.getElementById('uploadPrompt');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+
+    // Drag and drop handlers
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-trust-blue', 'bg-blue-50/30');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-trust-blue', 'bg-blue-50/30');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-trust-blue', 'bg-blue-50/30');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files; // Assign dropped files to input
+            handleFile(files[0]);
+        }
+    });
+
+    // Click handler for dropzone (if not clicking buttons)
+    dropZone.addEventListener('click', (e) => {
+        if (e.target !== dropZone && !e.target.closest('#uploadPrompt')) return;
+        if (imagePreview.classList.contains('hidden')) {
+            fileInput.click();
+        }
+    });
+
+    function handleFileSelect(input) {
+        if (input.files && input.files[0]) {
+            handleFile(input.files[0]);
+        }
+    }
+
+    function handleFile(file) {
+        if (!file.type.startsWith('image/')) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            uploadPrompt.classList.add('hidden');
+            imagePreview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function resetUpload() {
+        fileInput.value = '';
+        imagePreview.classList.add('hidden');
+        uploadPrompt.classList.remove('hidden');
+    }
+</script>
+{% endblock %}

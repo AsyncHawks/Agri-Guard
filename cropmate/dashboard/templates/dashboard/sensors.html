@@ -1,0 +1,138 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Sensors - CropMate{% endblock %}
+{% block content %}
+<div class="flex items-center justify-center w-screen h-screen p-10 space-x-6 bg-soft-charcoal">
+    {% include 'dashboard/components/sidebar_expanded.html' %}
+    
+    <div class="flex-1 h-full overflow-hidden bg-white rounded-3xl border border-white/10">
+        <div class="h-full overflow-y-auto p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="mb-8 flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold text-slate-900 mb-2">Sensor Data</h1>
+                        <p class="text-slate-600">Real-time soil and environmental monitoring</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-500 bg-slate-100 px-4 py-2 rounded-full">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        Live Updates
+                    </div>
+                </div>
+
+                <!-- Soil Nutrients Section -->
+                <h2 class="text-xl font-semibold text-slate-800 mb-4">Soil Nutrients</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Nitrogen -->
+                    <!-- Nitrogen -->
+                    <div class="bg-blue-50/80 border-2 border-blue-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-blue-700 font-bold text-xl border border-blue-100">N</div>
+                            <div>
+                                <span class="block font-bold text-slate-800">Nitrogen</span>
+                                <span class="text-xs font-bold text-slate-500">Essential Nutrient</span>
+                            </div>
+                        </div>
+                        <div class="text-4xl font-extrabold text-slate-900 mb-3">45 <span class="text-lg font-bold text-slate-500">mg/kg</span></div>
+                        <div class="w-full bg-white rounded-full h-3 p-0.5 shadow-inner border border-blue-100">
+                            <div class="bg-gradient-to-r from-blue-500 to-blue-700 h-2 rounded-full shadow-sm" style="width: 45%"></div>
+                        </div>
+                        <div class="text-xs font-bold text-slate-600 mt-3 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-green-500 ring-2 ring-green-200"></span>
+                            Optimal range: 40-60 mg/kg
+                        </div>
+                    </div>
+
+                    <!-- Phosphorus -->
+                    <div class="bg-orange-50/80 border-2 border-orange-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-orange-700 font-bold text-xl border border-orange-100">P</div>
+                            <div>
+                                <span class="block font-bold text-slate-800">Phosphorus</span>
+                                <span class="text-xs font-bold text-slate-500">Root Development</span>
+                            </div>
+                        </div>
+                        <div class="text-4xl font-extrabold text-slate-900 mb-3">22 <span class="text-lg font-bold text-slate-500">mg/kg</span></div>
+                        <div class="w-full bg-white rounded-full h-3 p-0.5 shadow-inner border border-orange-100">
+                            <div class="bg-gradient-to-r from-orange-500 to-orange-700 h-2 rounded-full shadow-sm" style="width: 35%"></div>
+                        </div>
+                        <div class="text-xs font-bold text-slate-600 mt-3 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-green-500 ring-2 ring-green-200"></span>
+                            Optimal range: 20-40 mg/kg
+                        </div>
+                    </div>
+
+                    <!-- Potassium -->
+                    <div class="bg-purple-50/80 border-2 border-purple-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-purple-700 font-bold text-xl border border-purple-100">K</div>
+                            <div>
+                                <span class="block font-bold text-slate-800">Potassium</span>
+                                <span class="text-xs font-bold text-slate-500">Overall Health</span>
+                            </div>
+                        </div>
+                        <div class="text-4xl font-extrabold text-slate-900 mb-3">38 <span class="text-lg font-bold text-slate-500">mg/kg</span></div>
+                        <div class="w-full bg-white rounded-full h-3 p-0.5 shadow-inner border border-purple-100">
+                            <div class="bg-gradient-to-r from-purple-500 to-purple-700 h-2 rounded-full shadow-sm" style="width: 60%"></div>
+                        </div>
+                        <div class="text-xs font-bold text-slate-600 mt-3 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-green-500 ring-2 ring-green-200"></span>
+                            Optimal range: 30-50 mg/kg
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Environmental Data Section -->
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Environmental Conditions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Temperature -->
+                    <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group hover:border-trust-blue/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-red-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-red-100">
+                                <i data-lucide="thermometer" class="w-6 h-6 text-red-600"></i>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 bg-green-100 text-green-800 rounded-full border border-green-200">Normal</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900 mb-1">28.5°C</div>
+                        <div class="text-sm font-bold text-slate-600">Temperature</div>
+                    </div>
+
+                    <!-- Humidity -->
+                    <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group hover:border-trust-blue/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-blue-100">
+                                <i data-lucide="droplets" class="w-6 h-6 text-blue-600"></i>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 bg-green-100 text-green-800 rounded-full border border-green-200">Optimal</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900 mb-1">65%</div>
+                        <div class="text-sm font-bold text-slate-600">Humidity</div>
+                    </div>
+
+                    <!-- Rainfall -->
+                    <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group hover:border-trust-blue/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-cyan-100">
+                                <i data-lucide="cloud-rain" class="w-6 h-6 text-cyan-600"></i>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 bg-slate-100 text-slate-700 rounded-full border border-slate-200">No Rain</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900 mb-1">0 mm</div>
+                        <div class="text-sm font-bold text-slate-600">Rainfall (24h)</div>
+                    </div>
+
+                    <!-- pH Level -->
+                    <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group hover:border-trust-blue/30">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 border border-green-100">
+                                <i data-lucide="activity" class="w-6 h-6 text-green-600"></i>
+                            </div>
+                            <span class="text-xs font-bold px-3 py-1 bg-green-100 text-green-800 rounded-full border border-green-200">Neutral</span>
+                        </div>
+                        <div class="text-3xl font-extrabold text-slate-900 mb-1">6.8</div>
+                        <div class="text-sm font-bold text-slate-600">Soil pH</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

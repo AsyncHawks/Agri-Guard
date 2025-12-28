@@ -1,0 +1,36 @@
+<div class="flex flex-col items-center w-20 h-full overflow-hidden bg-white rounded-3xl shadow-lg border border-slate-200">
+    <a class="flex items-center justify-center w-14 h-14 mt-6 mb-4 rounded-2xl " href="{% url 'dashboard:home' %}">
+          <div class="w-16 h-16 rounded-xl flex items-center justify-center mb-4">
+              <i data-lucide="leaf" class="w-8 h-8 text-trust-blue"></i>
+            </div>
+          </a>
+    
+    <div class="flex flex-col items-center w-full mt-2 space-y-4">
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl {% if request.resolver_match.url_name == 'home' %}bg-trust-blue text-white shadow-lg shadow-trust-blue/30{% else %}hover:bg-slate-100 text-slate-400 hover:text-trust-blue{% endif %} transition-all group" href="{% url 'dashboard:home' %}" title="Home">
+            <i data-lucide="home" class="w-6 h-6"></i>
+        </a>
+        
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl {% if request.resolver_match.url_name == 'weather' %}bg-trust-blue text-white shadow-lg shadow-trust-blue/30{% else %}hover:bg-slate-100 text-slate-400 hover:text-trust-blue{% endif %} transition-all group" href="{% url 'dashboard:weather' %}" title="Weather">
+            <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+        </a>
+        
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl {% if request.resolver_match.url_name == 'sensors' %}bg-trust-blue text-white shadow-lg shadow-trust-blue/30{% else %}hover:bg-slate-100 text-slate-400 hover:text-trust-blue{% endif %} transition-all group" href="{% url 'dashboard:sensors' %}" title="Sensors">
+            <i data-lucide="wifi" class="w-6 h-6"></i>
+        </a>
+        
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl {% if request.resolver_match.url_name == 'prediction' %}bg-trust-blue text-white shadow-lg shadow-trust-blue/30{% else %}hover:bg-slate-100 text-slate-400 hover:text-trust-blue{% endif %} transition-all group" href="{% url 'dashboard:prediction' %}" title="Prediction">
+            <i data-lucide="trending-up" class="w-6 h-6"></i>
+        </a>
+        
+
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl {% if request.resolver_match.url_name == 'detection' %}bg-trust-blue text-white shadow-lg shadow-trust-blue/30{% else %}hover:bg-slate-100 text-slate-400 hover:text-trust-blue{% endif %} transition-all group" href="{% url 'dashboard:detection' %}" title="Detection">
+            <i data-lucide="scan-line" class="w-6 h-6"></i>
+        </a>
+    </div>
+    
+    <div class="flex flex-col items-center w-full mt-auto mb-6 space-y-1">
+        <a class="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-800 text-white hover:bg-slate-700 transition-all group" href="{% url 'dashboard:logout' %}" title="Logout">
+            <i data-lucide="log-out" class="w-6 h-6"></i>
+        </a>
+    </div>
+</div>
